@@ -1,9 +1,8 @@
-package iscot;
+package iscot.server;
 import java.io.IOException;
 import java.net.ServerSocket;
 import java.net.Socket;
 
-import iscot.server.ClientHandler;
 import iscot.topics.TopicManager;
 
 public class IscoTServer {
