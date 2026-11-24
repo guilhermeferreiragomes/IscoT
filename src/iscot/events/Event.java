@@ -1,12 +1,16 @@
 package iscot.events;
 
+import java.io.Serializable;
+
 import iscot.enums.Areas;
 import iscot.enums.Type;
 
-public abstract class Event {
+public abstract class Event implements Serializable {
 
 	private final Areas area;
 	private final Type type;
+	private static final long serialVersionUID = 1L;
+
 
 	protected Event(Areas area, Type type) {
 		if (area == null || type == null)
