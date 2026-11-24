@@ -8,7 +8,7 @@ import iscot.topics.TopicManager;
 public class IscoTServer {
 	
 	public static final int PORTO = 8080;
-	public final TopicManager tm = new TopicManager();
+	private final TopicManager tm = new TopicManager();
 	
 	private void startServing() throws IOException {
 		ServerSocket ss = new ServerSocket(PORTO);

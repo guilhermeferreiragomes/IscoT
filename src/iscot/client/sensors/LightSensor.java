@@ -1,13 +1,16 @@
 package iscot.client.sensors;
 
 import java.awt.BorderLayout;
+import java.io.IOException;
 import java.util.Arrays;
 
 import javax.swing.JFrame;
 import javax.swing.JPanel;
 
+import iscot.client.ServerConnection;
 import iscot.client.gui.SensorControl;
 import iscot.enums.Areas;
+import iscot.enums.Type;
 import iscot.events.sensors.LightSensorEvent;
 
 public class LightSensor {
@@ -25,8 +28,20 @@ public class LightSensor {
 			return;
 		}
 		final Areas areaSensor = area;
+		
+		String ip = args[0];
+		int porto = Integer.parseInt(args[1]);
+		final ServerConnection sc;
+		
+		try {
+			sc = new ServerConnection(ip, porto);
+			sc.register(Type.SENSOR, areaSensor);
+			System.out.println("Conectado ao servidor!");
+		} catch (IOException e) {
+			System.out.println("Não foi possivel conectar ao servidor: " + e.getMessage());
+			return;
+		}
 
-		// TODO fase 4: ligar ao servidor e registar com RegistrationEvent(Type.SENSOR, area)
 
 		JFrame janela = new JFrame("Luminosidade em " + areaSensor);
 		janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);

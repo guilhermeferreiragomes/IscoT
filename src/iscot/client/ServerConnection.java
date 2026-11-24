@@ -1,0 +1,37 @@
+package iscot.client;
+
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.net.Socket;
+import iscot.enums.Areas;
+import iscot.enums.Type;
+import iscot.events.RegistrationEvent;
+
+public class ServerConnection {
+
+	private final Socket socket;
+	private final ObjectInputStream in;
+	private final ObjectOutputStream out;
+	
+	
+	public ServerConnection(String ip, int porto) throws IOException {
+		socket = new Socket(ip, porto);
+		in = new ObjectInputStream(socket.getInputStream());
+		out = new ObjectOutputStream(socket.getOutputStream());
+	}
+	
+	public void register(Type tipo, Areas area) throws IOException {
+		RegistrationEvent registo = new RegistrationEvent(tipo, area);
+		out.writeObject(registo);
+	}
+	
+	public void close() {
+	    try {
+	        socket.close();
+	    } catch (IOException e) {
+	    }
+	}
+	
+	
+}
