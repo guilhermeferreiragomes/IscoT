@@ -28,27 +28,25 @@ public class LightSensor {
 			return;
 		}
 		final Areas areaSensor = area;
-			
-			String ip = args[0];
-			int porto = Integer.parseInt(args[1]);
-			final ServerConnection sc;
-			
-			try {
-				sc = new ServerConnection(ip, porto);
-				int id = sc.register(Type.SENSOR, areaSensor);
-				System.out.println("Registo no servidor com o ID " + id);
-			} catch (IOException e) {
-				System.out.println("Não foi possivel ligar ao servidor: " + e.getMessage());
-				return;
-			}
 
+		String ip = args[0];
+		int porto = Integer.parseInt(args[1]);
+		final ServerConnection sc;
+
+		try {
+			sc = new ServerConnection(ip, porto);
+			int id = sc.register(Type.SENSOR, areaSensor);
+			System.out.println("Registado no servidor com o ID " + id);
+		} catch (IOException e) {
+			System.out.println("Não foi possivel ligar ao servidor: " + e.getMessage());
+			return;
+		}
 
 		JFrame janela = new JFrame("Luminosidade em " + areaSensor);
 		janela.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 
 		JPanel painel = new JPanel(new BorderLayout());
-		SensorControl sensorControl = new SensorControl("☀", "Luminosidade - " + areaSensor, "lux",
-				0, 1000, 1, 500,
+		SensorControl sensorControl = new SensorControl("☀", "Luminosidade - " + areaSensor, "lux", 0, 1000, 1, 500,
 				valor -> {
 					LightSensorEvent event = new LightSensorEvent(valor, areaSensor);
 					// TODO fase 5: enviar o evento ao servidor

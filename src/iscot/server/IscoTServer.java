@@ -14,7 +14,7 @@ public class IscoTServer {
 	
 	private void startServing() throws IOException {
 		ServerSocket ss = new ServerSocket(PORTO);
-		System.out.println("Servido à espera no porto: " + PORTO);
+		System.out.println("Servidor à espera no porto: " + PORTO);
 		try {
 			while(true) {
 				Socket socket = ss.accept();

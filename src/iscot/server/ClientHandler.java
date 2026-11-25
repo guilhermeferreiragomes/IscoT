@@ -10,28 +10,28 @@ import iscot.events.RegistrationEvent;
 import iscot.topics.TopicManager;
 
 public class ClientHandler extends Thread {
-	
+
 	private final Socket socket;
 	private final TopicManager tm;
 	private ObjectOutputStream out;
 	private ObjectInputStream in;
 	private final IdGenerator idGenerator;
-	
+
 	public ClientHandler(Socket socket, TopicManager tm, IdGenerator idGenerator) {
 		this.socket = socket;
 		this.tm = tm;
-		this.idGenerator = idGenerator;		
+		this.idGenerator = idGenerator;
 	}
-	
+
 	@Override
 	public void run() {
 		try {
 			out = new ObjectOutputStream(socket.getOutputStream());
 			in = new ObjectInputStream(socket.getInputStream());
-			
+
 			Object obj = in.readObject();
-			
-			if(obj instanceof RegistrationEvent) {
+
+			if (obj instanceof RegistrationEvent) {
 				RegistrationEvent registo = (RegistrationEvent) obj;
 				Type tipo = registo.getType();
 				if (tipo == Type.SENSOR || tipo == Type.DECIDER || tipo == Type.ACTUATOR) {
@@ -53,11 +53,7 @@ public class ClientHandler extends Thread {
 			} catch (IOException e) {
 			}
 		}
-		
+
 	}
-	
-	
-	
-	
-	
+
 }

@@ -13,30 +13,33 @@ public class ServerConnection {
 	private final Socket socket;
 	private final ObjectInputStream in;
 	private final ObjectOutputStream out;
-	
-	
+
 	public ServerConnection(String ip, int porto) throws IOException {
 		socket = new Socket(ip, porto);
 		in = new ObjectInputStream(socket.getInputStream());
 		out = new ObjectOutputStream(socket.getOutputStream());
 	}
-	
-	public int register(Type tipo, Areas area) throws IOException, ClassNotFoundException {
+
+	public int register(Type tipo, Areas area) throws IOException {
 		RegistrationEvent registo = new RegistrationEvent(tipo, area);
 		out.writeObject(registo);
-		int id = (int) in.readObject();
+		int id;
+		try {
+			id = (Integer) in.readObject();
+		} catch (ClassNotFoundException e) {
+			throw new IOException("Resposta inválida do servidor");
+		}
 		if (id == -1)
 			throw new IOException("Registo recusado pelo servidor");
 		else
 			return id;
 	}
-	
+
 	public void close() {
-	    try {
-	        socket.close();
-	    } catch (IOException e) {
-	    }
+		try {
+			socket.close();
+		} catch (IOException e) {
+		}
 	}
-	
-	
+
 }
