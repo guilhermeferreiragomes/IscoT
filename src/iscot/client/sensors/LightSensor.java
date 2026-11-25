@@ -15,7 +15,7 @@ import iscot.events.sensors.LightSensorEvent;
 
 public class LightSensor {
 
-	public static void main(String[] args) {
+	public static void main(String[] args) throws ClassNotFoundException {
 		if (args.length != 3) {
 			System.err.println("Invalid arguments! Uso: IP PORT Area");
 			return;
@@ -35,8 +35,8 @@ public class LightSensor {
 			
 			try {
 				sc = new ServerConnection(ip, porto);
-				sc.register(Type.SENSOR, areaSensor);
-				System.out.println("Conectado ao servidor!");
+				int id = sc.register(Type.SENSOR, areaSensor);
+				System.out.println("Registo no servidor com o ID " + id);
 			} catch (IOException e) {
 				System.out.println("Não foi possivel ligar ao servidor: " + e.getMessage());
 				return;

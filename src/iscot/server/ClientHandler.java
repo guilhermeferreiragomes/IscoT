@@ -38,9 +38,11 @@ public class ClientHandler extends Thread {
 					int id = idGenerator.nextId();
 					out.writeObject(id); // envia o id ao cliente
 					System.out.println("Cliente " + id + " registado: " + registo);
+				} else {
+					out.writeObject(-1); // recusa
+					System.out.println("Registo recusado: " + registo);
 				}
 			} else {
-				out.writeObject(-1); // recusa
 				System.out.println("O evento não é um registo: " + obj);
 			}
 		} catch (IOException | ClassNotFoundException e) {

@@ -21,9 +21,14 @@ public class ServerConnection {
 		out = new ObjectOutputStream(socket.getOutputStream());
 	}
 	
-	public void register(Type tipo, Areas area) throws IOException {
+	public int register(Type tipo, Areas area) throws IOException, ClassNotFoundException {
 		RegistrationEvent registo = new RegistrationEvent(tipo, area);
 		out.writeObject(registo);
+		int id = (int) in.readObject();
+		if (id == -1)
+			throw new IOException("Registo recusado pelo servidor");
+		else
+			return id;
 	}
 	
 	public void close() {
