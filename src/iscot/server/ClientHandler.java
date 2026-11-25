@@ -5,6 +5,7 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
 
+import iscot.enums.Type;
 import iscot.events.RegistrationEvent;
 import iscot.topics.TopicManager;
 
@@ -14,10 +15,12 @@ public class ClientHandler extends Thread {
 	private final TopicManager tm;
 	private ObjectOutputStream out;
 	private ObjectInputStream in;
+	private final IdGenerator idGenerator;
 	
-	public ClientHandler(Socket socket, TopicManager tm) {
+	public ClientHandler(Socket socket, TopicManager tm, IdGenerator idGenerator) {
 		this.socket = socket;
 		this.tm = tm;
+		this.idGenerator = idGenerator;		
 	}
 	
 	@Override
@@ -30,8 +33,14 @@ public class ClientHandler extends Thread {
 			
 			if(obj instanceof RegistrationEvent) {
 				RegistrationEvent registo = (RegistrationEvent) obj;
-				System.out.println("Novo cliente registado: " + registo);
+				Type tipo = registo.getType();
+				if (tipo == Type.SENSOR || tipo == Type.DECIDER || tipo == Type.ACTUATOR) {
+					int id = idGenerator.nextId();
+					out.writeObject(id); // envia o id ao cliente
+					System.out.println("Cliente " + id + " registado: " + registo);
+				}
 			} else {
+				out.writeObject(-1); // recusa
 				System.out.println("O evento não é um registo: " + obj);
 			}
 		} catch (IOException | ClassNotFoundException e) {

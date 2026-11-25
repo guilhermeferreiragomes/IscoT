@@ -9,6 +9,8 @@ public class IscoTServer {
 	
 	public static final int PORTO = 8080;
 	private final TopicManager tm = new TopicManager();
+	private final IdGenerator idGenerator = new IdGenerator();
+	
 	
 	private void startServing() throws IOException {
 		ServerSocket ss = new ServerSocket(PORTO);
@@ -17,7 +19,7 @@ public class IscoTServer {
 			while(true) {
 				Socket socket = ss.accept();
 				System.out.println("Novo cliente ligado: " + socket);
-				new ClientHandler(socket, tm).start();
+				new ClientHandler(socket, tm, idGenerator).start();
 			}
 		} finally {
 			ss.close();
