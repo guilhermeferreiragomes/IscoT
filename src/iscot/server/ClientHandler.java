@@ -56,7 +56,7 @@ public class ClientHandler extends Thread {
 				System.out.println("O evento não é um registo: " + obj);
 			}
 		} catch (IOException | ClassNotFoundException e) {
-			System.out.println("Ligação terminada: " + e.getMessage());
+			System.out.println("Cliente desligou-se");
 		} finally {
 			try {
 				socket.close();
