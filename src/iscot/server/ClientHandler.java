@@ -6,6 +6,7 @@ import java.io.ObjectOutputStream;
 import java.net.Socket;
 
 import iscot.enums.Type;
+import iscot.events.Event;
 import iscot.events.RegistrationEvent;
 import iscot.topics.TopicManager;
 
@@ -38,6 +39,15 @@ public class ClientHandler extends Thread {
 					int id = idGenerator.nextId();
 					out.writeObject(id); // envia o id ao cliente
 					System.out.println("Cliente " + id + " registado: " + registo);
+
+					while (true) { // enquanto a socket estiver ligada
+						Object recebido = in.readObject();
+						if (recebido instanceof Event) {
+							Event evento = (Event) recebido;
+							tm.put(evento);
+							System.out.println("Cliente " + id + " publicou em " + evento.getTopicName() + ": " + evento);
+						}
+					}
 				} else {
 					out.writeObject(-1); // recusa
 					System.out.println("Registo recusado: " + registo);

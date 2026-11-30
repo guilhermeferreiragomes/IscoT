@@ -49,8 +49,12 @@ public class LightSensor {
 		SensorControl sensorControl = new SensorControl("☀", "Luminosidade - " + areaSensor, "lux", 0, 1000, 1, 500,
 				valor -> {
 					LightSensorEvent event = new LightSensorEvent(valor, areaSensor);
-					// TODO fase 5: enviar o evento ao servidor
-					System.out.println(event + " -> " + event.getTopicName());
+					try {
+						sc.send(event);
+						System.out.println("Enviado: " + event);
+					} catch (IOException e) {
+						System.out.println("Erro ao enviar ao servidor: " + e.getMessage());
+					}
 				});
 		painel.add(sensorControl, BorderLayout.CENTER);
 		janela.setContentPane(painel);
