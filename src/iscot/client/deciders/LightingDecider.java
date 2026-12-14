@@ -1,29 +1,39 @@
 package iscot.client.deciders;
 
 import iscot.enums.Areas;
+import iscot.events.HighLevelOrderEvent;
+import iscot.events.SensorEvent;
 import iscot.events.orders.AreaLightingOrderEvent;
 import iscot.events.sensors.LightSensorEvent;
 
-public class LightingDecider {
+// Abaixo de 500 lux liga as luzes da área; acima, desliga
+public class LightingDecider extends Decider {
 
-	private final Areas area;
-	private final double limiar;
+	public static final double LIMIAR = 500;
+
 	private Boolean ultimoEstado = null;
 
-	public LightingDecider(Areas area, double limiar) {
-		this.area = area;
-		this.limiar = limiar;
+	public LightingDecider(Areas area) {
+		super(area);
 	}
 
-	public AreaLightingOrderEvent decide(LightSensorEvent leitura) {
-		if (leitura.getArea() != area) {
+	@Override
+	protected String getDescription() {
+		return "Decisor de iluminação";
+	}
+
+	@Override
+	protected HighLevelOrderEvent decide(SensorEvent leitura) {
+		if (!(leitura instanceof LightSensorEvent))
 			return null;
-		}
-		boolean ligar = leitura.getLight() < limiar;
-		if (ultimoEstado != null && ultimoEstado == ligar) {
+		boolean ligar = ((LightSensorEvent) leitura).getLight() < LIMIAR;
+		if (ultimoEstado != null && ultimoEstado == ligar)
 			return null;
-		}
 		ultimoEstado = ligar;
-		return new AreaLightingOrderEvent(ligar, area);
+		return new AreaLightingOrderEvent(ligar, getArea());
+	}
+
+	public static void main(String[] args) {
+		launch(args, "LightingDecider", area -> new LightingDecider(area));
 	}
 }

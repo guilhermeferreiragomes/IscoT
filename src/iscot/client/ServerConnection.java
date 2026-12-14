@@ -4,9 +4,11 @@ import java.io.IOException;
 import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.net.Socket;
+
 import iscot.enums.Areas;
 import iscot.enums.Type;
 import iscot.events.Event;
+import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.RegistrationEvent;
 
 public class ServerConnection {
@@ -14,6 +16,7 @@ public class ServerConnection {
 	private final Socket socket;
 	private final ObjectInputStream in;
 	private final ObjectOutputStream out;
+	private int deviceId = -1;
 
 	public ServerConnection(String ip, int porto) throws IOException {
 		socket = new Socket(ip, porto);
@@ -21,9 +24,17 @@ public class ServerConnection {
 		out = new ObjectOutputStream(socket.getOutputStream());
 	}
 
+	public int getDeviceId() {
+		return deviceId;
+	}
+
+	private synchronized void write(Object obj) throws IOException {
+		out.writeObject(obj);
+		out.reset();
+	}
+
 	public int register(Type tipo, Areas area) throws IOException {
-		RegistrationEvent registo = new RegistrationEvent(tipo, area);
-		out.writeObject(registo);
+		write(new RegistrationEvent(tipo, area));
 		int id;
 		try {
 			id = (Integer) in.readObject();
@@ -32,12 +43,28 @@ public class ServerConnection {
 		}
 		if (id == -1)
 			throw new IOException("Registo recusado pelo servidor");
-		else
-			return id;
+		deviceId = id;
+		return id;
 	}
-	
-	public void send(Event event) throws IOException { // Event para dar para qualquer tipo de mensagem
-		out.writeObject(event);						   // LightSensorEvent, AreaLightingOrderEvent, ...
+
+	public void send(Event event) throws IOException {
+		write(event);
+	}
+
+	// Bloqueia até chegar um evento do servidor
+	public Event receive() throws IOException {
+		try {
+			Object obj = in.readObject();
+			if (obj instanceof Event)
+				return (Event) obj;
+			throw new IOException("Objeto inesperado recebido: " + obj);
+		} catch (ClassNotFoundException e) {
+			throw new IOException("Objeto de classe desconhecida recebido");
+		}
+	}
+
+	public void confirm(Event event, String status) throws IOException {
+		write(new ReceptionConfirmationMessage(event.toString(), deviceId, status, event.getEventId()));
 	}
 
 	public void close() {
@@ -46,5 +73,4 @@ public class ServerConnection {
 		} catch (IOException e) {
 		}
 	}
-
 }

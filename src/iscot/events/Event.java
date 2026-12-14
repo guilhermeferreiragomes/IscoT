@@ -9,8 +9,7 @@ public abstract class Event implements Serializable {
 
 	private final Areas area;
 	private final Type type;
-	private static final long serialVersionUID = 1L;
-
+	private int eventId = -1;
 
 	protected Event(Areas area, Type type) {
 		if (area == null || type == null)
@@ -27,7 +26,20 @@ public abstract class Event implements Serializable {
 		return type;
 	}
 
+	// Identificador atribuído pelo servidor quando o evento é publicado num tópico
+	public int getEventId() {
+		return eventId;
+	}
+
+	public void setEventId(int eventId) {
+		this.eventId = eventId;
+	}
+
 	public String getTopicName() {
+		return topicName(type, area);
+	}
+
+	public static String topicName(Type type, Areas area) {
 		return type + "@" + area;
 	}
 }

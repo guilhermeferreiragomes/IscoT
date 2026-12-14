@@ -1,10 +1,10 @@
 package iscot.client.actuators;
 
-import java.util.Arrays;
-
 import iscot.client.gui.ComponentState;
 import iscot.client.gui.VentilatorIcon;
 import iscot.enums.Areas;
+import iscot.events.HighLevelOrderEvent;
+import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.orders.AreaVentilationOrderEvent;
 
 public class Ventilator extends Actuator {
@@ -25,53 +25,17 @@ public class Ventilator extends Actuator {
 		return "Ventilador";
 	}
 
-	public void handleOrder(AreaVentilationOrderEvent order) {
-		if (!isForThisArea(order)) {
-			return;
+	@Override
+	protected String handleOrder(HighLevelOrderEvent order) {
+		if (order instanceof AreaVentilationOrderEvent) {
+			boolean ligar = ((AreaVentilationOrderEvent) order).getState();
+			icon.setLigado(ligar);
+			registerAction(ligar ? "Ventilador ligado" : "Ventilador desligado");
 		}
-		if (order.getState()) {
-			icon.setLigado(true);
-			registerAction("Ventilador ligado");
-		} else {
-			icon.setLigado(false);
-			registerAction("Ventilador desligado");
-		}
+		return ReceptionConfirmationMessage.OK;
 	}
 
-	private void simulateLocalOrders() throws InterruptedException {
-		boolean estado = true;
-		for (int i = 0; i < 4; i++) {
-			Thread.sleep(3000);
-			handleOrder(new AreaVentilationOrderEvent(estado, getArea()));
-			estado = !estado;
-		}
-	}
-
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3 && args.length != 4) {
-			System.err.println("Invalid arguments! Uso: IP PORT Area [Nome]");
-			return;
-		}
-		Areas area;
-		try {
-			area = Areas.valueOf(args[2]);
-		} catch (IllegalArgumentException e) {
-			System.err.println("Área inválida: " + args[2] + ". Valores possíveis: " + Arrays.toString(Areas.values()));
-			return;
-		}
-		String nome;
-		if (args.length == 4) {
-			nome = args[3];
-		} else {
-			nome = "";
-		}
-
-		// TODO fase 4: ligar ao servidor e registar com RegistrationEvent(Type.ACTUATOR, area)
-
-		Ventilator ventilator = new Ventilator(area, nome);
-		ventilator.open(500, 400);
-
-		ventilator.simulateLocalOrders();
-		// TODO fase 5: receber e tratar as ordens enviadas pelo servidor
+	public static void main(String[] args) {
+		launch(args, "Ventilator", (area, nome) -> new Ventilator(area, nome), 500, 400);
 	}
 }

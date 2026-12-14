@@ -1,10 +1,10 @@
 package iscot.client.actuators;
 
-import java.util.Arrays;
-
 import iscot.client.gui.ComponentState;
 import iscot.client.gui.IrrigationIcon;
 import iscot.enums.Areas;
+import iscot.events.HighLevelOrderEvent;
+import iscot.events.ReceptionConfirmationMessage;
 import iscot.events.orders.AreaIrrigationOrderEvent;
 
 public class Irrigation extends Actuator {
@@ -25,53 +25,17 @@ public class Irrigation extends Actuator {
 		return "Rega";
 	}
 
-	public void handleOrder(AreaIrrigationOrderEvent order) {
-		if (!isForThisArea(order)) {
-			return;
+	@Override
+	protected String handleOrder(HighLevelOrderEvent order) {
+		if (order instanceof AreaIrrigationOrderEvent) {
+			boolean ligar = ((AreaIrrigationOrderEvent) order).getState();
+			icon.setAtiva(ligar);
+			registerAction(ligar ? "Rega ligada" : "Rega desligada");
 		}
-		if (order.getState()) {
-			icon.setAtiva(true);
-			registerAction("Rega ligada");
-		} else {
-			icon.setAtiva(false);
-			registerAction("Rega desligada");
-		}
+		return ReceptionConfirmationMessage.OK;
 	}
 
-	private void simulateLocalOrders() throws InterruptedException {
-		boolean estado = true;
-		for (int i = 0; i < 4; i++) {
-			Thread.sleep(3000);
-			handleOrder(new AreaIrrigationOrderEvent(estado, getArea()));
-			estado = !estado;
-		}
-	}
-
-	public static void main(String[] args) throws InterruptedException {
-		if (args.length != 3 && args.length != 4) {
-			System.err.println("Invalid arguments! Uso: IP PORT Area [Nome]");
-			return;
-		}
-		Areas area;
-		try {
-			area = Areas.valueOf(args[2]);
-		} catch (IllegalArgumentException e) {
-			System.err.println("Área inválida: " + args[2] + ". Valores possíveis: " + Arrays.toString(Areas.values()));
-			return;
-		}
-		String nome;
-		if (args.length == 4) {
-			nome = args[3];
-		} else {
-			nome = "";
-		}
-
-		// TODO fase 4: ligar ao servidor e registar com RegistrationEvent(Type.ACTUATOR, area)
-
-		Irrigation irrigation = new Irrigation(area, nome);
-		irrigation.open(850, 400);
-
-		irrigation.simulateLocalOrders();
-		// TODO fase 5: receber e tratar as ordens enviadas pelo servidor
+	public static void main(String[] args) {
+		launch(args, "Irrigation", (area, nome) -> new Irrigation(area, nome), 850, 400);
 	}
 }
